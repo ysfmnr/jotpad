@@ -1080,32 +1080,18 @@ function updateTopbarRight(){
   } else tr.innerHTML='';
 }
 
-// ── Space nav (page tree) ──
-const openSpaces={};
+// ── Space nav ──
 function renderSpaceNav(){
   const nav = document.getElementById('spaceNav');
   nav.innerHTML='';
   gs.spaces.forEach(space=>{
-    const topics=space.topics||[];
-    const noteCount = topics.reduce((a,t)=>a+(gs.notes[t.id]||[]).length,0);
-    const isOpen = openSpaces[space.id]===undefined ? currentSpaceId===space.id : openSpaces[space.id];
+    const noteCount = (space.topics||[]).reduce((a,t)=>a+(gs.notes[t.id]||[]).length,0);
     const el = document.createElement('div');
     el.className='nav-item'+(currentSpaceId===space.id&&currentView==='space'?' active':'');
     el.dataset.space=space.id;
-    el.innerHTML=`<span class="nav-chev${isOpen?' open':''}" data-chev>›</span><div class="nav-dot" style="background:${space.color}"></div><span class="nav-label">${esc(space.name)}</span><span class="nav-count">${noteCount||''}</span>`;
-    el.querySelector('[data-chev]').addEventListener('click',e=>{ e.stopPropagation(); openSpaces[space.id]=!isOpen; renderSpaceNav(); });
-    el.onclick=()=>{ currentSpaceId=space.id; currentTopicId=null; openSpaces[space.id]=true; switchView('space',el); };
+    el.innerHTML=`<div class="nav-dot" style="background:${space.color}"></div><span class="nav-label">${esc(space.name)}</span><span class="nav-count">${noteCount||''}</span>`;
+    el.onclick=()=>{ currentSpaceId=space.id; currentTopicId=null; switchView('space',el); };
     nav.appendChild(el);
-    if(isOpen){
-      topics.forEach(t=>{
-        const row=document.createElement('div');
-        row.className='nav-item nav-sub'+((currentView==='notelist'||currentView==='editor')&&currentTopicId===t.id?' active':'');
-        row.innerHTML=`<span class="nav-pg">📄</span><span class="nav-label">${esc(t.name)}</span><span class="nav-count">${(gs.notes[t.id]||[]).length||''}</span>`;
-        row.onclick=()=>{ currentSpaceId=space.id; currentTopicId=t.id; stateFilter='all'; switchView('notelist',null); };
-        nav.appendChild(row);
-      });
-      if(!topics.length){ const e=document.createElement('div'); e.className='nav-sub nav-empty'; e.textContent='No pages inside'; nav.appendChild(e); }
-    }
   });
 }
 
